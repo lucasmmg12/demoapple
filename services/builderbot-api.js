@@ -1,123 +1,43 @@
-// ============================================
-// SERVICIO: API de Builderbot
-// ============================================
+// Mock Builderbot API for demo purposes
+// All functions simulate network calls and return dummy data.
 
-import CONFIG from '../config.js';
-
-// ============================================
-// Enviar Mensajes
-// ============================================
+// Helper to simulate async delay
+function delay(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
 
 export async function enviarMensajeWhatsApp(numero, contenido, mediaUrl = null) {
-    const url = `${CONFIG.whatsapp.baseUrl}/${CONFIG.whatsapp.botId}/messages`;
-
-    const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'x-api-builderbot': CONFIG.whatsapp.apiKey
-        },
-        body: JSON.stringify({
-            messages: {
-                content: contenido,
-                mediaUrl: mediaUrl || undefined
-            },
-            number: numero,
-            checkIfExists: false
-        })
-    });
-
-    if (!response.ok) {
-        throw new Error(`Error al enviar mensaje WhatsApp: ${response.statusText}`);
-    }
-
-    return await response.json();
+    await delay(50);
+    console.log(`[Mock] Enviando mensaje WhatsApp a ${numero}: ${contenido}`);
+    return { success: true, platform: 'whatsapp', numero, contenido, mediaUrl };
 }
 
 export async function enviarMensajeInstagram(numero, contenido, mediaUrl = null) {
-    const url = `${CONFIG.instagram.baseUrl}/${CONFIG.instagram.botId}/messages`;
-
-    const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'x-api-builderbot': CONFIG.instagram.apiKey
-        },
-        body: JSON.stringify({
-            messages: {
-                content: contenido,
-                mediaUrl: mediaUrl || undefined
-            },
-            number: numero,
-            checkIfExists: false
-        })
-    });
-
-    if (!response.ok) {
-        throw new Error(`Error al enviar mensaje Instagram: ${response.statusText}`);
-    }
-
-    return await response.json();
+    await delay(50);
+    console.log(`[Mock] Enviando mensaje Instagram a ${numero}: ${contenido}`);
+    return { success: true, platform: 'instagram', numero, contenido, mediaUrl };
 }
-
-// ============================================
-// Función Genérica de Envío
-// ============================================
 
 export async function enviarMensaje(plataforma, numero, contenido, mediaUrl = null) {
+    await delay(30);
     if (plataforma === 'whatsapp') {
-        return await enviarMensajeWhatsApp(numero, contenido, mediaUrl);
+        return enviarMensajeWhatsApp(numero, contenido, mediaUrl);
     } else if (plataforma === 'instagram') {
-        return await enviarMensajeInstagram(numero, contenido, mediaUrl);
+        return enviarMensajeInstagram(numero, contenido, mediaUrl);
     } else {
-        throw new Error(`Plataforma no soportada: ${plataforma}`);
+        throw new Error(`Plataforma no soportada en mock: ${plataforma}`);
     }
 }
 
-// ============================================
-// Blacklist Management
-// ============================================
-
 export async function manageBlacklist(numero, intent, plataforma = 'whatsapp') {
-    // intent: 'add' (bloquear bot) | 'remove' (activar bot)
-
-    let config;
-    if (plataforma === 'instagram') {
-        config = CONFIG.instagram;
-    } else {
-        config = CONFIG.whatsapp;
-    }
-
-    const url = `${config.baseUrl}/${config.botId}/blacklist`;
-
-    try {
-        const response = await fetch(url, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'x-api-builderbot': config.apiKey
-            },
-            body: JSON.stringify({
-                number: numero,
-                intent: intent
-            })
-        });
-
-        if (!response.ok) {
-            console.error(`Error blacklist ${intent} (${plataforma}):`, response.statusText);
-            return false;
-        }
-
-        return await response.json();
-    } catch (e) {
-        console.error(`Excepción gestionando blacklist (${plataforma}):`, e);
-        return false;
-    }
+    await delay(20);
+    console.log(`[Mock] ${intent === 'add' ? 'Bloqueando' : 'Desbloqueando'} ${numero} en ${plataforma}`);
+    return { success: true, numero, intent, plataforma };
 }
 
 export default {
     enviarMensajeWhatsApp,
     enviarMensajeInstagram,
     enviarMensaje,
-    manageBlacklist
+    manageBlacklist,
 };
